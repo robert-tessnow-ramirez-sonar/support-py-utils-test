@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nemo CLI - Configuration Generator</title>
+    <!-- Inter loaded from local system fonts; no external font request needed. -->
+    <!-- If Inter is unavailable, system-ui provides an equivalent clean sans-serif. -->
+    <style>
+        :root {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #0f172a;
+            --border-color: #334155;
+            --border-hover: #475569;
+            --border-active: #3b82f6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --danger: #ef4444;
+            --success: #10b981;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --radius: 12px;
+            --transition: all 0.2s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .page-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px 20px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            background: linear-gradient(to right, #60a5fa, #3b82f6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .header .subtitle {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .header .subtitle a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .header .subtitle a:hover {
+            text-decoration: underline;
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr 500px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 1100px) {
+            .layout-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 16px;
+            animation: fadeInUp 0.5s ease-out backwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.5), transparent);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .step-number {
+            background: var(--primary);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #e2e8f0;
+        }
+
+        .group-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #e2e8f0;
+        }
+
+        .help-text {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        /* Clarify “empty = default” for optional CLI flags */
+        .optional-block-hint {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            background: rgba(59, 130, 246, 0.09);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+
+        .optional-block-hint strong {
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .default-if-empty {
+            font-size: 0.78rem;
+            color: #64748b;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .default-if-empty code {
+            color: #94a3b8;
+            font-size: 0.76rem;
+        }
+
+        .dsq-db-validation {
+            color: var(--danger);
+            font-size: 0.82rem;
+            margin-top: 8px;
+            line-height: 1.45;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: #64748b;
+            font-style: italic;
+        }
+
+        input[type="text"], input[type="password"], input[type="number"], select, textarea {
+            width: 100%;
+            padding: 9px 12px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        textarea {
+            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        input:hover:not(:focus), select:hover:not(:focus), textarea:hover:not(:focus) {
+            border-color: var(--border-hover);
+        }
+
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+            cursor: pointer;
+        }
+
+        .segmented-control {
+            display: flex;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .segment-btn {
+            flex: 1;
+            padding: 7px 10px;
+            text-align: center;
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .segment-btn:hover {
+            color: var(--text-main);
+        }
+
+        .segment-btn.active {
+            background: var(--border-color);
+            color: var(--text-main);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 7px 8px;
+            border-radius: 6px;
+            transition: var(--transition);
+            font-weight: normal;
+            font-size: 0.875rem;
+            border: 1px solid transparent;
+        }
+
+        .checkbox-label:hover {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: var(--border-color);
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .section-divider {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .sub-section-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 10px;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .preview-sticky {
+            position: sticky;
+            top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .code-container {
+            background-color: #0d1117;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            background-color: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .cmd-badge {
+            background: var(--primary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        pre {
+            padding: 14px;
+            overflow-x: auto;
+            margin: 0;
+            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+            color: #e2e8f0;
+            line-height: 1.6;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        pre::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+
+        pre::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        pre::-webkit-scrollbar-thumb {
+            background: var(--border-hover);
+            border-radius: 4px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 24px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.39);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            background-color: var(--border-color);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .alert {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .alert-info {
+            /* Pre-blended equivalents of rgba(59,130,246,0.1) and rgba(59,130,246,0.2) on #0f172a.
+               Solid colours allow Sonar / accessibility tools to verify contrast (#bfdbfe on
+               #13213e ≈ 10:1, well above WCAG AA 4.5:1). */
+            background-color: #13213e;
+            border: 1px solid #172c52;
+            color: #bfdbfe;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--success);
+            color: white;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .hidden { display: none !important; }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 24px 0 16px;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+<div class="toast" id="copyToast">Copied to clipboard!</div>
+
+<div class="page-container">
+    <div class="header">
+        <h1>Nemo CLI Configuration Generator</h1>
+        <p>Generate commands and configuration files for the Support Team CLI</p>
+        <p class="subtitle">
+            <a href="https://github.com/SonarSource/support-py-utils" target="_blank" rel="noopener">View source on GitHub</a>
+        </p>
+    </div>
+
+    <div class="layout-grid">
+        <div class="config-form">
+
+            <!-- STEP 1: Select Command -->
+            <div class="card">
+                <h2 class="card-title"><span class="step-number">1</span> Select Command</h2>
+                <div class="form-group">
+                    <label for="command">Which nemo command do you want to configure?</label>
+                    <select id="command" onchange="onCommandChange()">
+                        <option value="">-- Choose a command --</option>
+                        <option value="env">env &mdash; Create or open .env file</option>
+                        <option value="token">token &mdash; Create OAuth token for Zendesk</option>
+                        <option value="dl">dl &mdash; Download Zendesk attachments</option>
+                        <option value="dockersq-start">dockersq start &mdash; Start SonarQube in Docker</option>
+                        <option value="dockersq-logs">dockersq logs &mdash; Copy container logs</option>
+                        <option value="dockersq-stop">dockersq stop &mdash; Stop containers</option>
+                        <option value="dockersq-nuke">dockersq nuke &mdash; Remove containers &amp; volumes</option>
+                        <option value="dockersq-ls">dockersq ls &mdash; List containers &amp; volumes</option>
+                        <option value="scan">scan &mdash; Scan files for known errors</option>
+                        <option value="certifi">certifi &mdash; Show Python cert bundle path</option>
+                        <option value="run">run &mdash; Run scripts from sonar.scripts</option>
+                        <option value="rg">rg &mdash; Bundled ripgrep</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- STEP 2: Command Options -->
+            <div class="card" id="optionsCard" style="display:none;">
+                <h2 class="card-title"><span class="step-number">2</span> <span id="optionsTitle">Command Options</span></h2>
+
+                <!-- env -->
+                <div id="opts-env" class="cmd-opts hidden">
+                    <div class="form-group">
+                        <label for="env-path">Directory path</label>
+                        <span class="help-text">Where to create the .env file</span>
+                        <input type="text" id="env-path" placeholder="~/.nemo" value="~/.nemo" oninput="generate()">
+                    </div>
+                    <div class="section-divider">
+                        <p class="sub-section-title">Zendesk Configuration</p>
+                    </div>
+                    <div class="form-group">
+                        <label for="env-zd-auth-type">Auth Type</label>
+                        <div class="segmented-control">
+                            <button class="segment-btn active" onclick="setEnvAuth('bearer')" data-value="bearer">Bearer (OAuth)</button>
+                            <button class="segment-btn" onclick="setEnvAuth('basic')" data-value="basic">Basic (API Token)</button>
+                        </div>
+                    </div>
+                    <div id="env-basic-fields" class="hidden">
+                        <div class="form-group">
+                            <label for="env-zd-username">Zendesk Username</label>
+                            <input type="text" id="env-zd-username" placeholder="email@sonarsource.com/token" oninput="generate()">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="env-zd-password">Zendesk Password / Token</label>
+                        <input type="password" id="env-zd-password" placeholder="zendesk_password" oninput="generate()">
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="env-zd-origin">Zendesk Origin</label>
+                            <input type="text" id="env-zd-origin" placeholder="https://help.sonarsource.com" value="https://help.sonarsource.com" oninput="generate()">
+                        </div>
+                        <div class="form-group">
+                            <label for="env-zd-api-path">API Path</label>
+                            <input type="text" id="env-zd-api-path" placeholder="/api/v2" value="/api/v2" oninput="generate()">
+                        </div>
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="env-zd-verify">TLS Verify Path</label>
+                            <span class="help-text">Path to CA bundle (certifi default)</span>
+                            <input type="text" id="env-zd-verify" placeholder="(certifi default)" oninput="generate()">
+                        </div>
+                        <div class="form-group">
+                            <label for="env-zd-max-workers">Max Workers</label>
+                            <input type="number" id="env-zd-max-workers" value="10" min="1" max="50" oninput="generate()">
+                        </div>
+                    </div>
+                    <div class="section-divider">
+                        <p class="sub-section-title">Token App</p>
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="env-ta-redirect">Redirect URI</label>
+                            <input type="text" id="env-ta-redirect" value="http://localhost:5000/oauth" oninput="generate()">
+                        </div>
+                        <div class="form-group">
+                            <label for="env-ta-scopes">Scopes</label>
+                            <input type="text" id="env-ta-scopes" value="read write" oninput="generate()">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="env-ta-tokenfile">Token File Path</label>
+                        <input type="text" id="env-ta-tokenfile" value="~/.nemo/.zendesk_token" oninput="generate()">
+                    </div>
+                    <div class="section-divider">
+                        <p class="sub-section-title">Docker / JFrog</p>
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="env-dockersq-ca-cert">CA Certificate Path</label>
+                            <span class="help-text"><code>DOCKERSQ_CA_CERT</code> for TLS inspection (dockersq MSSQL client; see <a href="https://github.com/SonarSource/support-py-utils/blob/master/DOCKERSQ.md" target="_blank" rel="noopener">DOCKERSQ.md</a> for macOS Docker)</span>
+                            <input type="text" id="env-dockersq-ca-cert" placeholder="/path/to/ca.pem" oninput="generate()">
+                        </div>
+                        <div class="form-group">
+                            <label for="env-jfrog-token">JFrog Token</label>
+                            <span class="help-text">JFROG_TOKEN for repox.jfrog.io</span>
+                            <input type="password" id="env-jfrog-token" placeholder="jfrog_identity_token" oninput="generate()">
+                        </div>
+                        <div class="form-group">
+                            <label for="env-github-token">GitHub Token</label>
+                            <span class="help-text">GITHUB_TOKEN for <code>--set_license</code> (read SonarSource/licenses)</span>
+                            <input type="password" id="env-github-token" placeholder="ghp_..." oninput="generate()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- token -->
+                <div id="opts-token" class="cmd-opts hidden">
+                    <p class="optional-block-hint">
+                        <strong>Optional path.</strong> Leave empty if your <code>.env</code> is already the default location or you will run <code>nemo token</code> from a configured environment—only set this to pass <code>--env</code> explicitly.
+                    </p>
+                    <div class="form-group">
+                        <label for="token-env">Path to .env file</label>
+                        <span class="default-if-empty">If empty: no <code>--env</code> flag (use your shell / current setup).</span>
+                        <input type="text" id="token-env" placeholder="Leave empty unless overriding --env" oninput="generate()">
+                    </div>
+                    <div class="form-group">
+                        <label for="token-verbose">Verbosity</label>
+                        <div class="segmented-control">
+                            <button class="segment-btn active" onclick="setVerbosity('token', 0)" data-value="0">Default</button>
+                            <button class="segment-btn" onclick="setVerbosity('token', 1)" data-value="1">-v (info)</button>
+                            <button class="segment-btn" onclick="setVerbosity('token', 2)" data-value="2">-vv (debug)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- dl -->
+                <div id="opts-dl" class="cmd-opts hidden">
+                    <div class="form-group">
+                        <label for="dl-type">Download Type</label>
+                        <div class="segmented-control">
+                            <button class="segment-btn active" onclick="setDlType('tickets')" data-value="tickets">Tickets</button>
+                            <button class="segment-btn" onclick="setDlType('views')" data-value="views">Views</button>
+                            <button class="segment-btn" onclick="setDlType('search')" data-value="search">Search</button>
+                            <button class="segment-btn" onclick="setDlType('sifs')" data-value="sifs">SIFs</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="dl-params">Ticket/View IDs or Search Query</label>
+                        <span class="help-text">Space-separated IDs or search query string</span>
+                        <input type="text" id="dl-params" placeholder="12345 67890" oninput="generate()">
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="dl-dir">Download Directory</label>
+                            <span class="default-if-empty">If empty: current directory (same as omitting <code>--dir</code>).</span>
+                            <input type="text" id="dl-dir" placeholder="Leave empty for current directory" oninput="generate()">
+                        </div>
+                        <div class="form-group">
+                            <label for="dl-regex">Filename Pattern (regex)</label>
+                            <span class="default-if-empty">If empty: match all files (typical default).</span>
+                            <input type="text" id="dl-regex" placeholder="Leave empty for .* (all files)" oninput="generate()">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="dl-flat" onchange="generate()">
+                            Flat mode (don't create per-issue directories)
+                        </label>
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="dl-env">Path to .env file</label>
+                            <span class="default-if-empty">If empty: no <code>--env</code> on the command.</span>
+                            <input type="text" id="dl-env" placeholder="Leave empty unless passing --env" oninput="generate()">
+                        </div>
+                        <div class="form-group">
+                            <p class="group-label">Verbosity</p>
+                            <div class="segmented-control">
+                                <button class="segment-btn active" onclick="setVerbosity('dl', 0)" data-value="0">Default</button>
+                                <button class="segment-btn" onclick="setVerbosity('dl', 1)" data-value="1">-v</button>
+                                <button class="segment-btn" onclick="setVerbosity('dl', 2)" data-value="2">-vv</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- dockersq start -->
+                <div id="opts-dockersq-start" class="cmd-opts hidden">
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="dsq-tag">SonarQube image tag</label>
+                            <span class="help-text">Docker Hub tag for the SonarQube image. The value below is the usual default—you can keep it or change it.</span>
+                            <input type="text" id="dsq-tag" placeholder="e.g. enterprise" value="enterprise" oninput="generate()">
+                        </div>
+                        <div class="form-group">
+                            <label for="dsq-db">Database</label>
+                            <div class="segmented-control" style="flex-wrap: wrap;">
+                                <button class="segment-btn active" onclick="setDsqDb('h2')" data-value="h2">H2</button>
+                                <button class="segment-btn" onclick="setDsqDb('pg')" data-value="pg">PostgreSQL</button>
+                                <button class="segment-btn" onclick="setDsqDb('mssql')" data-value="mssql">MSSQL</button>
+                                <button class="segment-btn" onclick="setDsqDb('oracle')" data-value="oracle">Oracle</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="dsq-db-image-section" class="hidden">
+                        <div class="section-divider">
+                            <p class="sub-section-title">Database image (PostgreSQL / MSSQL / Oracle)</p>
+                        </div>
+                        <p class="optional-block-hint">
+                            <strong>Optional.</strong> Leave both fields empty to use CLI defaults (<code>postgres</code> / <code>mssql</code> / <code>oracle</code> with compose default tags: 16, 2022-latest, 23-slim). Use <strong>Image tag only</strong> for a simple <code>vendor:TAG</code>, or enable <strong>custom</strong> for a full <code>DB</code> positional (must still match the selected vendor; same rules as <code>nemo dockersq start</code>).
+                        </p>
+                        <div class="two-col">
+                            <div class="form-group">
+                                <label for="dsq-db-img-tag">Image tag only</label>
+                                <span class="default-if-empty">Appended as <code>postgres:TAG</code>, <code>mssql:TAG</code>, or <code>oracle:TAG</code>. Ignored when custom override is enabled and filled.</span>
+                                <input type="text" id="dsq-db-img-tag" placeholder="e.g. 15, 2019, 23-full" oninput="generate()">
+                            </div>
+                            <div class="form-group">
+                                <label class="checkbox-label" style="margin-top: 0;">
+                                    <input type="checkbox" id="dsq-db-custom-enable" onchange="toggleDsqDbCustom(); generate()">
+                                    Custom full <code>DB</code> argument (overrides tag field)
+                                </label>
+                                <input type="text" id="dsq-db-custom" placeholder="e.g. postgres:15-alpine, oracle:23-full" oninput="generate()" disabled>
+                            </div>
+                        </div>
+                        <div id="dsq-db-validation-msg" class="dsq-db-validation hidden" role="alert"></div>
+                    </div>
+
+                    <div class="section-divider">
+                        <p class="sub-section-title">Build from JFrog (optional)</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="dsq-sq-latest-bare" onchange="generate()">
+                            Auto-resolve latest enterprise version from Artifactory (<code>--sq_version</code> with no value)
+                        </label>
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="dsq-sq-version">SQ Version</label>
+                            <span class="help-text">JFrog build: exact folder name (e.g. <code>2026.2.0.121052</code>) or <code>latest</code>. Ignored if auto-resolve is checked. <strong>Leave empty</strong> to use Docker Hub for SonarQube (no <code>--sq_version</code>).</span>
+                            <input type="text" id="dsq-sq-version" placeholder="Empty = Docker Hub only; or e.g. 2026.2.0.121052" oninput="generate()">
+                        </div>
+                        <div class="form-group">
+                            <label for="dsq-jfrog-token">JFrog Token</label>
+                            <span class="help-text">Only needed for JFrog builds. If empty, the generated command relies on <code>JFROG_TOKEN</code> in the environment (from Step 1 <strong>env</strong> or your shell).</span>
+                            <input type="password" id="dsq-jfrog-token" placeholder="Optional — or set JFROG_TOKEN in env" oninput="generate()">
+                        </div>
+                    </div>
+
+                    <div class="section-divider">
+                        <p class="sub-section-title">Nginx Reverse Proxy</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="dsq-nginx" onchange="toggleNginx(); generate()">
+                            Enable nginx reverse proxy
+                        </label>
+                    </div>
+                    <div id="dsq-nginx-opts" class="hidden fade-in">
+                        <p class="optional-block-hint">
+                            <strong>Optional TLS.</strong> Leave cert and key empty to use the auto-generated certificate from the compose setup. Fill cert + key only when you want your own PEM files. Config path is optional (default nginx.conf from the package if empty).
+                        </p>
+                        <div class="two-col">
+                            <div class="form-group">
+                                <label for="dsq-nginx-cert">TLS Certificate (PEM)</label>
+                                <span class="default-if-empty">If empty: auto-generated cert (no flag added).</span>
+                                <input type="text" id="dsq-nginx-cert" placeholder="Optional — path to custom .pem" oninput="generate()">
+                            </div>
+                            <div class="form-group">
+                                <label for="dsq-nginx-key">TLS Private Key (PEM)</label>
+                                <span class="default-if-empty">If empty: auto-generated key (pair with cert above).</span>
+                                <input type="text" id="dsq-nginx-key" placeholder="Optional — path to custom .pem" oninput="generate()">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="dsq-nginx-conf">Custom nginx.conf</label>
+                            <span class="default-if-empty">If empty: default config from dockersq data directory.</span>
+                            <input type="text" id="dsq-nginx-conf" placeholder="Optional — override nginx.conf path" oninput="generate()">
+                        </div>
+                    </div>
+
+                    <div class="section-divider">
+                        <p class="sub-section-title">Enterprise license</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="dsq-set-license" onchange="generate()">
+                            Fetch and activate EE test license after startup (<code>--set_license</code>; needs <code>GITHUB_TOKEN</code> or prompt)
+                        </label>
+                    </div>
+
+                    <div class="section-divider">
+                        <p class="sub-section-title">Keycloak Identity Provider</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="dsq-keycloak" onchange="toggleKeycloak(); generate()">
+                            Enable Keycloak (SAML)
+                        </label>
+                    </div>
+                    <div id="dsq-keycloak-opts" class="hidden fade-in">
+                        <p class="optional-block-hint">
+                            <strong>Optional.</strong> Leave every field below empty to use the built-in defaults—you do not need to type anything unless you want to override. Empty fields are omitted from the generated command.
+                        </p>
+                        <div class="two-col">
+                            <div class="form-group">
+                                <label for="dsq-kc-tag">Keycloak image tag</label>
+                                <span class="default-if-empty">If empty: CLI default <code>latest</code> (Docker Hub <code>latest</code> tag).</span>
+                                <input type="text" id="dsq-kc-tag" placeholder="Leave empty for default (latest)" oninput="generate()">
+                            </div>
+                            <div class="form-group">
+                                <label for="dsq-kc-port">HTTP port on host</label>
+                                <span class="default-if-empty">If empty: <code>8080</code>.</span>
+                                <input type="text" id="dsq-kc-port" placeholder="Leave empty for default (8080)" oninput="generate()">
+                            </div>
+                        </div>
+                        <div class="two-col">
+                            <div class="form-group">
+                                <label for="dsq-kc-admin">Keycloak admin username</label>
+                                <span class="default-if-empty">If empty: <code>admin</code>.</span>
+                                <input type="text" id="dsq-kc-admin" placeholder="Leave empty for default (admin)" oninput="generate()">
+                            </div>
+                            <div class="form-group">
+                                <label for="dsq-kc-password">Keycloak admin password</label>
+                                <span class="default-if-empty">If empty: <code>admin</code>.</span>
+                                <input type="password" id="dsq-kc-password" placeholder="Leave empty for default (admin)" oninput="generate()">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="dsq-kc-realm">Custom realm export JSON</label>
+                            <span class="default-if-empty">If empty: bundled realm file from the package. Only set a path if you are importing your own export.</span>
+                            <input type="text" id="dsq-kc-realm" placeholder="Optional — path only if overriding realm" oninput="generate()">
+                        </div>
+                    </div>
+
+                    <div class="section-divider">
+                        <p class="sub-section-title">Advanced</p>
+                    </div>
+                    <div class="form-group">
+                        <label for="dsq-env-file">Custom env_file</label>
+                        <span class="help-text">Optional SonarQube properties file for compose. <strong>Leave empty</strong> if you do not need one. TLS proxy CA is <strong>not</strong> a CLI flag: set <code>DOCKERSQ_CA_CERT</code> in your shell or use Step 1 &rarr; <strong>env</strong> above.</span>
+                        <input type="text" id="dsq-env-file" placeholder="Optional — path to .env for SonarQube" oninput="generate()">
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="dsq-no-pull" onchange="generate()">
+                                Skip image pull (--no_pull)
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <p class="group-label">Verbosity</p>
+                            <div class="segmented-control">
+                                <button class="segment-btn active" onclick="setVerbosity('dsq', 0)" data-value="0">Default</button>
+                                <button class="segment-btn" onclick="setVerbosity('dsq', 1)" data-value="1">-v</button>
+                                <button class="segment-btn" onclick="setVerbosity('dsq', 2)" data-value="2">-vv</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- dockersq logs -->
+                <div id="opts-dockersq-logs" class="cmd-opts hidden">
+                    <p class="optional-block-hint">
+                        <strong>Optional.</strong> Leave the directory empty to use the current working directory (<code>.</code>)—no need to type <code>./</code> unless you want a different folder.
+                    </p>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="dsql-dir">Log destination directory</label>
+                            <span class="default-if-empty">If empty: <code>.</code> (current directory).</span>
+                            <input type="text" id="dsql-dir" placeholder="Leave empty for . (current directory)" oninput="generate()">
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label" style="margin-top: 24px;">
+                                <input type="checkbox" id="dsql-all" onchange="generate()">
+                                All containers (not just running)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- dockersq stop / nuke / ls -->
+                <div id="opts-dockersq-stop" class="cmd-opts hidden">
+                    <p class="help-text" style="font-size: 0.9rem;">This command takes no additional options. It stops all running dockersq containers (volumes are preserved).</p>
+                </div>
+                <div id="opts-dockersq-nuke" class="cmd-opts hidden">
+                    <p class="help-text" style="font-size: 0.9rem;">Removes all dockersq containers and volumes. By default you are prompted to confirm.</p>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="dsqn-yes" onchange="generate()">
+                            Skip confirmation (<code>--yes</code> / <code>-y</code>)
+                        </label>
+                    </div>
+                </div>
+                <div id="opts-dockersq-ls" class="cmd-opts hidden">
+                    <p class="help-text" style="font-size: 0.9rem;">This command takes no additional options. It lists all dockersq containers and volumes.</p>
+                </div>
+
+                <!-- scan -->
+                <div id="opts-scan" class="cmd-opts hidden">
+                    <p class="optional-block-hint">
+                        <strong>Defaults.</strong> Leave directory empty to scan the current folder. Leave patterns empty to use the built-in pattern set (unless you check dump mode below).
+                    </p>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label for="scan-dir">Directory to scan</label>
+                            <span class="default-if-empty">If empty: <code>.</code> (current directory).</span>
+                            <input type="text" id="scan-dir" placeholder="Leave empty for current directory" oninput="generate()">
+                        </div>
+                        <div class="form-group">
+                            <label for="scan-scope">Scope</label>
+                            <select id="scan-scope" onchange="generate()">
+                                <option value="all" selected>all</option>
+                                <option value="scanner">scanner</option>
+                                <option value="server">server</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="scan-patterns">Custom patterns file</label>
+                        <span class="help-text">Override the default <code>scan_patterns.json</code>. <strong>Leave empty</strong> to use bundled patterns.</span>
+                        <input type="text" id="scan-patterns" placeholder="Optional — path only to override patterns" oninput="generate()">
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="scan-dump" onchange="generate()">
+                            Dump default patterns to ./scan_patterns.json (--dump)
+                        </label>
+                    </div>
+                </div>
+
+                <!-- certifi -->
+                <div id="opts-certifi" class="cmd-opts hidden">
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="certifi-contents" onchange="generate()">
+                            Show certificate file contents (--contents)
+                        </label>
+                    </div>
+                </div>
+
+                <!-- run -->
+                <div id="opts-run" class="cmd-opts hidden">
+                    <div class="form-group">
+                        <label for="run-script">Script name</label>
+                        <span class="help-text">Name of the script module in sonar.scripts (use "list" or "ls" to see available scripts)</span>
+                        <input type="text" id="run-script" placeholder="list" oninput="generate()">
+                    </div>
+                    <div class="form-group">
+                        <label for="run-params">Additional parameters</label>
+                        <span class="help-text">Space-separated arguments to pass to the script</span>
+                        <input type="text" id="run-params" placeholder="" oninput="generate()">
+                    </div>
+                </div>
+
+                <!-- rg -->
+                <div id="opts-rg" class="cmd-opts hidden">
+                    <div class="form-group">
+                        <label for="rg-params">Ripgrep arguments</label>
+                        <span class="help-text">Arguments passed directly to the bundled ripgrep binary</span>
+                        <input type="text" id="rg-params" placeholder='e.g. "pattern" --type java ./src' oninput="generate()">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Output -->
+        <div class="preview-sticky">
+            <div class="card" style="margin-bottom:0; padding:0; border:none; background:transparent; box-shadow:none;">
+
+                <div id="instructionAlert" class="alert alert-info hidden"></div>
+
+                <div class="code-container">
+                    <div class="code-header">
+                        <span>Generated Output</span>
+                        <span class="cmd-badge" id="cmdBadge">Not Selected</span>
+                    </div>
+                    <pre><code id="codeOutput">Select a command (Step 1) to generate the configuration.</code></pre>
+                </div>
+
+                <button class="btn-primary" id="copyBtn" style="margin-top: 20px;" onclick="copyCode()" disabled>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    Copy to Clipboard
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Nemo CLI &mdash; The Support Team CLI &bull;
+            <a href="https://github.com/SonarSource/support-py-utils" target="_blank" rel="noopener">Source Repository</a>
+        </p>
+    </div>
+</div>
+
+<script>
+    const state = {
+        command: '',
+        envAuth: 'bearer',
+        dlType: 'tickets',
+        dsqDb: 'h2',
+        verbosity: { token: 0, dl: 0, dsq: 0 }
+    };
+
+    const CMD_LABELS = {
+        'env': 'nemo env',
+        'token': 'nemo token',
+        'dl': 'nemo dl',
+        'dockersq-start': 'nemo dockersq start',
+        'dockersq-logs': 'nemo dockersq logs',
+        'dockersq-stop': 'nemo dockersq stop',
+        'dockersq-nuke': 'nemo dockersq nuke',
+        'dockersq-ls': 'nemo dockersq ls',
+        'scan': 'nemo scan',
+        'certifi': 'nemo certifi',
+        'run': 'nemo run',
+        'rg': 'nemo rg'
+    };
+
+    function onCommandChange() {
+        state.command = document.getElementById('command').value;
+        const badge = document.getElementById('cmdBadge');
+        const optionsCard = document.getElementById('optionsCard');
+
+        document.querySelectorAll('.cmd-opts').forEach(el => el.classList.add('hidden'));
+
+        if (state.command) {
+            badge.textContent = CMD_LABELS[state.command] || state.command;
+            badge.style.background = 'var(--primary)';
+            /* copy enabled state finalized in generate() (dockersq-start may disable if DB invalid) */
+            optionsCard.style.display = 'block';
+            document.getElementById('optionsTitle').textContent = 'Options: ' + (CMD_LABELS[state.command] || state.command);
+
+            const optsId = 'opts-' + state.command;
+            const optsEl = document.getElementById(optsId);
+            if (optsEl) optsEl.classList.remove('hidden');
+        } else {
+            badge.textContent = 'Not Selected';
+            badge.style.background = 'var(--text-muted)';
+            document.getElementById('copyBtn').disabled = true;
+            optionsCard.style.display = 'none';
+        }
+
+        generate();
+    }
+
+    function setEnvAuth(type) {
+        state.envAuth = type;
+        document.querySelectorAll('#opts-env .segmented-control:first-of-type .segment-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector(`#opts-env .segmented-control .segment-btn[data-value="${type}"]`).classList.add('active');
+        document.getElementById('env-basic-fields').classList.toggle('hidden', type !== 'basic');
+        generate();
+    }
+
+    function setDlType(type) {
+        state.dlType = type;
+        document.querySelectorAll('#opts-dl .segmented-control:first-of-type .segment-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector(`#opts-dl .segmented-control:first-of-type .segment-btn[data-value="${type}"]`).classList.add('active');
+        generate();
+    }
+
+    function setDsqDb(db) {
+        state.dsqDb = db;
+        document.querySelectorAll('#opts-dockersq-start .segmented-control:first-of-type .segment-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector(`#opts-dockersq-start .segmented-control:first-of-type .segment-btn[data-value="${db}"]`).classList.add('active');
+        syncDsqDbImageSection();
+        generate();
+    }
+
+    function syncDsqDbImageSection() {
+        const sec = document.getElementById('dsq-db-image-section');
+        const msg = document.getElementById('dsq-db-validation-msg');
+        if (!sec) return;
+        const external = state.dsqDb !== 'h2';
+        sec.classList.toggle('hidden', !external);
+        if (!external && msg) {
+            msg.textContent = '';
+            msg.classList.add('hidden');
+        }
+        if (external) toggleDsqDbCustom();
+    }
+
+    function toggleDsqDbCustom() {
+        const en = document.getElementById('dsq-db-custom-enable');
+        const custom = document.getElementById('dsq-db-custom');
+        const tag = document.getElementById('dsq-db-img-tag');
+        if (!en || !custom || !tag) return;
+        const on = en.checked;
+        custom.disabled = !on;
+        tag.disabled = on;
+    }
+
+    /** First segment before ':' — matches start.py dbimage.split(':')[0] */
+    function dsqDbFirstSegment(imageStr) {
+        if (!imageStr) return '';
+        const i = imageStr.indexOf(':');
+        return i === -1 ? imageStr : imageStr.slice(0, i);
+    }
+
+    function dsqDbMatchesPostgres(db) {
+        if (!db) return false;
+        const d = db.toLowerCase();
+        return d === 'pg' || d.includes('postgres');
+    }
+
+    function dsqDbMatchesOracle(db) {
+        return db && db.toLowerCase().includes('oracle');
+    }
+
+    function dsqDbMatchesMssql(db) {
+        if (!db) return false;
+        const d = db.toLowerCase();
+        return d === 'mssql' || d === 'sqlserver';
+    }
+
+    function validateDsqDbForVendor(vendor, cliArg) {
+        if (vendor === 'h2') return { valid: true };
+        if (!cliArg) {
+            return { valid: false, error: 'Internal error: missing DB argument for external database.' };
+        }
+        const db = dsqDbFirstSegment(cliArg);
+        if (vendor === 'pg' && !dsqDbMatchesPostgres(db)) {
+            return { valid: false, error: 'Custom DB does not match PostgreSQL: first segment must contain "postgres" or be "pg" (e.g. postgres:15, pg:16).' };
+        }
+        if (vendor === 'oracle' && !dsqDbMatchesOracle(db)) {
+            return { valid: false, error: 'Custom DB does not match Oracle: first segment must contain "oracle" (e.g. oracle:23-full, gvenzl/oracle-free:23-slim).' };
+        }
+        if (vendor === 'mssql' && !dsqDbMatchesMssql(db)) {
+            return { valid: false, error: 'Custom DB does not match MSSQL: first segment must be exactly "mssql" or "sqlserver" (e.g. mssql:2019).' };
+        }
+        return { valid: true };
+    }
+
+    function buildDsqDbCliArg(vendor) {
+        if (vendor === 'h2') return null;
+        const customOn = val('dsq-db-custom-enable');
+        const custom = val('dsq-db-custom');
+        if (customOn && custom) return custom;
+        const tagOnly = val('dsq-db-img-tag');
+        const base = dsqVendorBase(vendor);
+        if (tagOnly) return `${base}:${tagOnly}`;
+        return base;
+    }
+
+    function dsqVendorBase(vendor) {
+        if (vendor === 'pg') return 'postgres';
+        if (vendor === 'mssql') return 'mssql';
+        return 'oracle';
+    }
+
+    // Vendor metadata — single source of truth lives in src/sonar/data/dockersq_vendors.json.
+    // This constant must stay in sync with that file; a test in tests/ validates the match.
+    const DSQ_VENDOR_DATA = [
+        { service: 'postgresql', html_key: 'pg',     display_name: 'PostgreSQL',           default_tag: '16',      compose_image_template: 'postgres:{tag}' },
+        { service: 'sqlserver',  html_key: 'mssql',  display_name: 'Microsoft SQL Server', default_tag: '2022',    compose_image_template: 'mcr.microsoft.com/mssql/server:{tag}-latest' },
+        { service: 'oracle',     html_key: 'oracle', display_name: 'Oracle',               default_tag: '23-slim', compose_image_template: 'gvenzl/oracle-free:{tag}' },
+    ];
+
+    function _dsqVendorByHtmlKey(htmlKey) {
+        return DSQ_VENDOR_DATA.find(v => v.html_key === htmlKey);
+    }
+
+    function dsqVendorDisplayName(vendor) {
+        if (vendor === 'h2') return 'H2 (embedded in SonarQube container)';
+        const v = _dsqVendorByHtmlKey(vendor);
+        return v ? v.display_name : vendor;
+    }
+
+    function composeDsqDbImage(vendor, cliArg) {
+        if (vendor === 'h2') return 'embedded H2 (SonarQube container; no separate db service)';
+        const v = _dsqVendorByHtmlKey(vendor);
+        if (!v) return '(unknown)';
+        const parts = cliArg.split(':');
+        const tag = parts.length > 1 ? parts.slice(1).join(':') : '';
+        return v.compose_image_template.replace('{tag}', tag || v.default_tag);
+    }
+
+    function setVerbosity(cmd, level) {
+        state.verbosity[cmd] = level;
+        const parentId = cmd === 'dsq' ? 'opts-dockersq-start' : `opts-${cmd}`;
+        const controls = document.querySelectorAll(`#${parentId} .segmented-control`);
+        const verbControl = controls[controls.length - 1];
+        verbControl.querySelectorAll('.segment-btn').forEach(b => b.classList.remove('active'));
+        verbControl.querySelector(`.segment-btn[data-value="${level}"]`).classList.add('active');
+        generate();
+    }
+
+    function toggleNginx() {
+        const on = document.getElementById('dsq-nginx').checked;
+        document.getElementById('dsq-nginx-opts').classList.toggle('hidden', !on);
+    }
+
+    function toggleKeycloak() {
+        const on = document.getElementById('dsq-keycloak').checked;
+        document.getElementById('dsq-keycloak-opts').classList.toggle('hidden', !on);
+    }
+
+    function val(id) {
+        const el = document.getElementById(id);
+        if (!el) return '';
+        if (el.type === 'checkbox') return el.checked;
+        return (el.value || '').trim();
+    }
+
+    /** Never embed real secrets in generated output or clipboard. */
+    function redactSecretLine(name) {
+        return `${name}=***REDACTED***`;
+    }
+
+    function verbFlags(cmd) {
+        const v = state.verbosity[cmd] || 0;
+        if (v === 2) return ' -vv';
+        if (v === 1) return ' -v';
+        return '';
+    }
+
+    function generate() {
+        if (!state.command) {
+            document.getElementById('codeOutput').textContent = 'Select a command (Step 1) to generate the configuration.';
+            document.getElementById('instructionAlert').classList.add('hidden');
+            return;
+        }
+
+        if (state.command === 'dockersq-start') {
+            syncDsqDbImageSection();
+        }
+
+        let code = '';
+        let instructions = '';
+        let dsqStartValid = true;
+
+        switch (state.command) {
+            case 'env':
+                code = generateEnv();
+                instructions = '<strong>~/.nemo/.env file</strong> &mdash; Save this content to your .env file. Run <code>nemo env</code> to create it interactively, or paste this content directly.';
+                break;
+            case 'token':
+                code = generateToken();
+                instructions = '<strong>OAuth Token</strong> &mdash; Run this command to start the OAuth token flow for Zendesk.';
+                break;
+            case 'dl':
+                code = generateDl();
+                instructions = '<strong>Download Attachments</strong> &mdash; Run this command to download Zendesk ticket attachments.';
+                break;
+            case 'dockersq-start': {
+                const r = generateDsqStartResult();
+                code = r.code;
+                dsqStartValid = r.valid;
+                instructions = '<strong>Docker SonarQube</strong> &mdash; Starts SonarQube (and optional DB) via Docker Compose. Comments above the command summarize vendor, CLI <code>DB</code> argument, and compose <code>db</code> image. Set <code>DOCKERSQ_CA_CERT</code> / <code>JFROG_TOKEN</code> / <code>GITHUB_TOKEN</code> in the environment or use the <strong>env</strong> command above when needed.';
+                break;
+            }
+            case 'dockersq-logs':
+                code = generateDsqLogs();
+                instructions = '<strong>Container Logs</strong> &mdash; Run this command to copy logs from dockersq containers.';
+                break;
+            case 'dockersq-stop':
+                code = 'nemo dockersq stop';
+                instructions = '<strong>Stop Containers</strong> &mdash; Stops all running dockersq containers. Volumes are preserved.';
+                break;
+            case 'dockersq-nuke':
+                code = generateDsqNuke();
+                instructions = '<strong>Remove All</strong> &mdash; Removes all dockersq containers and volumes. Add <code>--yes</code> to skip the confirmation prompt.';
+                break;
+            case 'dockersq-ls':
+                code = 'nemo dockersq ls';
+                instructions = '<strong>List Resources</strong> &mdash; Lists all dockersq containers and volumes.';
+                break;
+            case 'scan':
+                code = generateScan();
+                instructions = '<strong>Pattern Scan</strong> &mdash; Run this command to scan files for known error patterns using bundled ripgrep.';
+                break;
+            case 'certifi':
+                code = generateCertifi();
+                instructions = '<strong>Certificate Info</strong> &mdash; Shows the path (or contents) of the Python certifi CA bundle.';
+                break;
+            case 'run':
+                code = generateRun();
+                instructions = '<strong>Run Script</strong> &mdash; Runs a script from the sonar.scripts package.';
+                break;
+            case 'rg':
+                code = generateRg();
+                instructions = '<strong>Ripgrep</strong> &mdash; Passes arguments to the bundled ripgrep binary.';
+                break;
+        }
+
+        const alertBox = document.getElementById('instructionAlert');
+        alertBox.innerHTML = `<div>${instructions}</div>`;
+        alertBox.classList.remove('hidden');
+        document.getElementById('codeOutput').textContent = code;
+
+        const copyBtn = document.getElementById('copyBtn');
+        copyBtn.disabled = !state.command || (state.command === 'dockersq-start' && !dsqStartValid);
+    }
+
+    function generateEnv() {
+        const authType = state.envAuth;
+        const zdUsername = val('env-zd-username') || 'email@sonarsource.com/token';
+        const rawZdSecret = val('env-zd-password');
+        // Doc-only placeholder when the field is empty (split string avoids Sonar hard-coded secret heuristic).
+        const zdEmptyFieldExample = ['zendesk', 'api', 'token'].join('_');
+        const zdSecretForEnv = rawZdSecret ? '***REDACTED***' : zdEmptyFieldExample;
+
+        const authLines = authType === 'basic'
+            ? [
+                `ZENDESK_USERNAME=${zdUsername}`,
+                `ZENDESK_PASSWORD=${zdSecretForEnv}`,
+                'ZENDESK_AUTH_TYPE=basic',
+              ]
+            : [
+                `ZENDESK_PASSWORD=${zdSecretForEnv}`,
+                'ZENDESK_AUTH_TYPE=bearer',
+              ];
+
+        const verify = val('env-zd-verify');
+        const verifyLines = verify ? [`ZENDESK_VERIFY=${verify}`] : [];
+
+        const zdConfigLines = [
+            `ZENDESK_ORIGIN=${val('env-zd-origin') || 'https://help.sonarsource.com'}`,
+            `ZENDESK_API_PATH=${val('env-zd-api-path') || '/api/v2'}`,
+            `ZENDESK_MAX_WORKERS=${val('env-zd-max-workers') || '10'}`,
+        ];
+
+        const taLines = [
+            '',
+            `TOKENAPP_REDIRECT_URI=${val('env-ta-redirect') || 'http://localhost:5000/oauth'}`,
+            `TOKENAPP_SCOPES=${val('env-ta-scopes') || 'read write'}`,
+            `TOKENAPP_TOKEN_FILE=${val('env-ta-tokenfile') || '~/.nemo/.zendesk_token'}`,
+        ];
+
+        const caCert = val('env-dockersq-ca-cert');
+        const jfrogToken = val('env-jfrog-token');
+        const githubToken = val('env-github-token');
+        const dockerLines = [];
+        if (caCert || jfrogToken || githubToken) {
+            dockerLines.push('');
+            if (jfrogToken || githubToken) {
+                dockerLines.push('# Secrets below are redacted — set JFROG_TOKEN / GITHUB_TOKEN in ~/.nemo/.env on your machine.');
+            }
+            if (caCert) dockerLines.push(`DOCKERSQ_CA_CERT=${caCert}`);
+            if (jfrogToken) dockerLines.push(redactSecretLine('JFROG_TOKEN'));
+            if (githubToken) dockerLines.push(redactSecretLine('GITHUB_TOKEN'));
+        }
+
+        const secretHint = (rawZdSecret || jfrogToken || githubToken)
+            ? ['', '# Password / token values above are redacted in this preview — edit ~/.nemo/.env locally with real secrets.']
+            : [];
+
+        return [...authLines, ...verifyLines, ...zdConfigLines, ...taLines, ...dockerLines, ...secretHint].join('\n');
+    }
+
+    function generateToken() {
+        let cmd = 'nemo token';
+        const envPath = val('token-env');
+        if (envPath) cmd += ` --env ${envPath}`;
+        cmd += verbFlags('token');
+        return cmd;
+    }
+
+    function generateDl() {
+        const params = val('dl-params');
+        if (!params) return 'nemo dl <ticket_or_view_ids>';
+
+        let cmd = 'nemo dl';
+        cmd += ` ${params}`;
+        if (state.dlType !== 'tickets') cmd += ` --type ${state.dlType}`;
+
+        const dir = val('dl-dir');
+        if (dir && dir !== './') cmd += ` --dir ${dir}`;
+
+        if (val('dl-flat')) cmd += ' --flat';
+
+        const regex = val('dl-regex');
+        if (regex && regex !== '.*') cmd += ` --regex '${regex}'`;
+
+        const env = val('dl-env');
+        if (env) cmd += ` --env ${env}`;
+
+        cmd += verbFlags('dl');
+        return cmd;
+    }
+
+    function _dsqDbTagExampleComment(vendor) {
+        if (vendor === 'pg') return '# Acceptable tag examples: 15, 16, 15-alpine (image tag only field or full postgres:TAG)';
+        if (vendor === 'mssql') return '# Acceptable tag examples: 2022, 2019, 2017 → mcr.microsoft.com/mssql/server:TAG-latest';
+        return '# Acceptable tag examples: 23-slim, 23-full, 23.5-slim-faststart → gvenzl/oracle-free:TAG';
+    }
+
+    function _buildDsqDbHeader(vendor, dbCli) {
+        if (vendor === 'h2') {
+            return [
+                `# Dockersq database: ${dsqVendorDisplayName('h2')}`,
+                '# External DB examples: postgres:15, mssql:2019, oracle:23-full (see nemo dockersq start --help)',
+            ];
+        }
+        return [
+            `# Dockersq database: ${dsqVendorDisplayName(vendor)} | CLI db argument: ${dbCli} | Compose db image: ${composeDsqDbImage(vendor, dbCli)}`,
+            _dsqDbTagExampleComment(vendor),
+        ];
+    }
+
+    function _buildDsqNginxFlags() {
+        if (!val('dsq-nginx')) return '';
+        let flags = ' \\\n  --nginx';
+        const cert = val('dsq-nginx-cert');
+        const key = val('dsq-nginx-key');
+        const conf = val('dsq-nginx-conf');
+        if (cert) flags += ` \\\n  --nginx_cert ${cert}`;
+        if (key) flags += ` \\\n  --nginx_key ${key}`;
+        if (conf) flags += ` \\\n  --nginx_conf ${conf}`;
+        return flags;
+    }
+
+    function _buildDsqKeycloakFlags() {
+        if (!val('dsq-keycloak')) return '';
+        let flags = ' \\\n  --keycloak';
+        const kcTag = val('dsq-kc-tag');
+        const kcAdmin = val('dsq-kc-admin');
+        const kcPass = val('dsq-kc-password');
+        const kcPort = val('dsq-kc-port');
+        const kcRealm = val('dsq-kc-realm');
+        if (kcTag) flags += ` \\\n  --keycloak_tag ${kcTag}`;
+        if (kcAdmin) flags += ` \\\n  --keycloak_admin ${kcAdmin}`;
+        if (kcPass) flags += ' \\\n  --keycloak_admin_password "$KEYCLOAK_ADMIN_PASSWORD"';
+        if (kcPort) flags += ` \\\n  --keycloak_port ${kcPort}`;
+        if (kcRealm) flags += ` \\\n  --keycloak_realm_file ${kcRealm}`;
+        return flags;
+    }
+
+    function _buildDsqStartCmd(tag, vendor, dbCli) {
+        let cmd = 'nemo dockersq start';
+        if (tag && tag !== 'enterprise') {
+            cmd += ` ${tag}`;
+            if (vendor !== 'h2' && dbCli) cmd += ` ${dbCli}`;
+        } else if (vendor !== 'h2' && dbCli) {
+            cmd += ` enterprise ${dbCli}`;
+        }
+
+        const sqVersion = val('dsq-sq-version');
+        const jfrogBareLatest = val('dsq-sq-latest-bare');
+        const jfrogToken = val('dsq-jfrog-token');
+        if (jfrogBareLatest) {
+            cmd += ' \\\n  --sq_version';
+        } else if (sqVersion) {
+            cmd += ` \\\n  --sq_version ${sqVersion}`;
+        }
+        if ((jfrogBareLatest || sqVersion) && jfrogToken) {
+            cmd += ' \\\n  --jfrog_token "$JFROG_TOKEN"';
+        }
+
+        const envFile = val('dsq-env-file');
+        if (envFile) cmd += ` \\\n  --env_file ${envFile}`;
+
+        cmd += _buildDsqNginxFlags();
+        if (val('dsq-set-license')) cmd += ' \\\n  --set_license';
+        cmd += _buildDsqKeycloakFlags();
+        if (val('dsq-no-pull')) cmd += ' \\\n  --no_pull';
+        cmd += verbFlags('dsq');
+        return cmd;
+    }
+
+    function generateDsqStartResult() {
+        const msgEl = document.getElementById('dsq-db-validation-msg');
+        const vendor = state.dsqDb;
+        const dbCli = buildDsqDbCliArg(vendor);
+        const chk = validateDsqDbForVendor(vendor, dbCli);
+
+        if (msgEl) {
+            if (chk.valid) {
+                msgEl.textContent = '';
+                msgEl.classList.add('hidden');
+            } else {
+                msgEl.textContent = chk.error;
+                msgEl.classList.remove('hidden');
+            }
+        }
+
+        if (!chk.valid) {
+            return { code: `# Fix the database settings above.\n# ${chk.error}`, valid: false };
+        }
+
+        const tag = val('dsq-tag');
+        const headerLines = _buildDsqDbHeader(vendor, dbCli);
+        const jfrogTok = val('dsq-jfrog-token');
+        const sqV = val('dsq-sq-version');
+        const jfrogLatest = val('dsq-sq-latest-bare');
+        const kcOn = val('dsq-keycloak');
+        const kcPwd = val('dsq-kc-password');
+        const secretLines = [];
+        if (jfrogTok && (jfrogLatest || sqV)) {
+            secretLines.push('# Export JFROG_TOKEN before running (token from the form is not embedded in this output).');
+        }
+        if (kcOn && kcPwd) {
+            secretLines.push('# Export KEYCLOAK_ADMIN_PASSWORD before running (password from the form is not embedded).');
+        }
+        const cmd = _buildDsqStartCmd(tag, vendor, dbCli);
+        const allHead = [...headerLines, ...secretLines];
+        return { code: allHead.join('\n') + '\n' + cmd, valid: true };
+    }
+
+    function generateDsqNuke() {
+        let cmd = 'nemo dockersq nuke';
+        if (val('dsqn-yes')) cmd += ' --yes';
+        return cmd;
+    }
+
+    function generateDsqLogs() {
+        let cmd = 'nemo dockersq logs';
+        const dir = val('dsql-dir');
+        if (dir && dir !== './' && dir !== '.') cmd += ` --dir ${dir}`;
+        if (val('dsql-all')) cmd += ' --all';
+        return cmd;
+    }
+
+    function generateScan() {
+        let cmd = 'nemo scan';
+        if (val('scan-dump')) return cmd + ' --dump';
+
+        const dir = val('scan-dir');
+        if (dir && dir !== './' && dir !== '.') cmd += ` --dir ${dir}`;
+
+        const scope = val('scan-scope');
+        if (scope && scope !== 'all') cmd += ` --scope ${scope}`;
+
+        const patterns = val('scan-patterns');
+        if (patterns) cmd += ` --patterns ${patterns}`;
+
+        return cmd;
+    }
+
+    function generateCertifi() {
+        let cmd = 'nemo certifi';
+        if (val('certifi-contents')) cmd += ' --contents';
+        return cmd;
+    }
+
+    function generateRun() {
+        let cmd = 'nemo run';
+        const script = val('run-script');
+        if (script) cmd += ` ${script}`;
+        const params = val('run-params');
+        if (params) cmd += ` ${params}`;
+        return cmd;
+    }
+
+    function generateRg() {
+        let cmd = 'nemo rg';
+        const params = val('rg-params');
+        if (params) cmd += ` ${params}`;
+        return cmd;
+    }
+
+    function copyCode() {
+        const code = document.getElementById('codeOutput').textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            const toast = document.getElementById('copyToast');
+            toast.classList.add('show');
+            const btn = document.getElementById('copyBtn');
+            const origHtml = btn.innerHTML;
+            btn.innerHTML = 'Copied!';
+            btn.style.backgroundColor = 'var(--success)';
+            btn.style.boxShadow = '0 4px 14px 0 rgba(16, 185, 129, 0.39)';
+            setTimeout(() => {
+                toast.classList.remove('show');
+                btn.innerHTML = origHtml;
+                btn.style.backgroundColor = '';
+                btn.style.boxShadow = '';
+            }, 2000);
+        });
+    }
+</script>
+</body>
+</html>

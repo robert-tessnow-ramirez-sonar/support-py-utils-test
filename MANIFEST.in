@@ -1,0 +1,9 @@
+include src/sonar/scripts/dockersq/data/*.sh
+include src/sonar/scripts/dockersq/data/*Dockerfile
+include src/sonar/scripts/dockersq/data/*.yml
+include src/sonar/scripts/dockersq/data/*.conf
+include src/sonar/scripts/dockersq/data/*.crt
+include src/sonar/scripts/dockersq/data/*.key
+include src/sonar/scripts/dockersq/data/dockersq.env
+include src/sonar/data/scan_patterns.json
+include src/sonar/data/dockersq_vendors.json
