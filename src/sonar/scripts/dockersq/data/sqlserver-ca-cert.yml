@@ -1,0 +1,8 @@
+services:
+  db_client:
+    build:
+      secrets:
+        - ca_cert
+secrets:
+  ca_cert:
+    file: ${DOCKERSQ_CA_CERT}

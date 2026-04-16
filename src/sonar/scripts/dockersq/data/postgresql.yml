@@ -1,0 +1,58 @@
+services:
+  sq:
+    depends_on:
+      db_client:
+        condition: service_completed_successfully
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://db:${DOCKERSQ_DBPORT:-5432}/${DOCKERSQ_DBNAME:-dockersq_enterprise}
+      SONAR_JDBC_USERNAME: sonar
+      SONAR_JDBC_PASSWORD: sonar
+  db_client:
+    image: dockersq-pg-client
+    container_name: dockersq_pg_client
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: ${DOCKERSQ_DBPORT:-5432}
+      PGUSER: ${SONAR_JDBC_USERNAME:-sonar}
+      PGPASSWORD: ${SONAR_JDBC_PASSWORD:-sonar}
+      DOCKERSQ_DBNAME: ${DOCKERSQ_DBNAME:-dockersq_enterprise}
+    build:
+      context: ${DOCKERSQ_BUILDCONTEXT:-.}
+      dockerfile: PgClientDockerfile
+    networks:
+      - ${NETWORK_TYPE:-ipv4}
+    labels:
+      sonar.scripts.dockersq: true
+      sonar.scripts.dockersq.dbclient: psql
+  db:
+    image: postgres:${DOCKERSQ_DBTAG:-16}
+    container_name: dockersq_postgres-${DOCKERSQ_DBTAG:-16}
+    environment:
+      POSTGRES_USER: ${DOCKERSQ_DBUSER:-sonar}
+      POSTGRES_PASSWORD: ${DOCKERSQ_DBPASSWORD:-sonar}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5435:${DOCKERSQ_DBPORT:-5432}"
+    networks:
+      - ${NETWORK_TYPE:-ipv4}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DOCKERSQ_DBUSER:-sonar} -d ${DOCKERSQ_DBPASSWORD:-sonar}"]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 10s
+    labels:
+      sonar.scripts.dockersq: true
+      sonar.scripts.dockersq.db: postgres
+volumes:
+  postgres_data:
+    name: dockersq_postgres_${DOCKERSQ_DBTAG:-16}_data
+    labels:
+      sonar.scripts.dockersq: true
+      sonar.scripts.dockersq.type: db
+      sonar.scripts.dockersq.dir: data
+      sonar.scripts.dockersq.db: postgres

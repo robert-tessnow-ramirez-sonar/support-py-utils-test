@@ -1,0 +1,5 @@
+services:
+  nginx:
+    volumes:
+      - ${DOCKERSQ_NGINX_CERT}:/tmp/dockersq/tls.crt:ro
+      - ${DOCKERSQ_NGINX_KEY}:/tmp/dockersq/tls.key:ro

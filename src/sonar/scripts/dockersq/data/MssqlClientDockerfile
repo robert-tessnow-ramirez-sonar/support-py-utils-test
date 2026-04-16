@@ -1,0 +1,30 @@
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && \
+    apt-get install -y curl gnupg2 apt-transport-https ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+# Add Microsoft repo and install mssql-tools18.
+# Optionally installs a CA cert (e.g. for TLS-inspecting proxies) into the
+# system bundle before running curl or apt — both use the system bundle.
+RUN --mount=type=secret,id=ca_cert \
+    cert=/run/secrets/ca_cert; \
+    if [ -s "$cert" ]; then \
+        cp "$cert" /usr/local/share/ca-certificates/dockersq-ca.crt && \
+        chmod 644 /usr/local/share/ca-certificates/dockersq-ca.crt && \
+        update-ca-certificates; \
+    fi; \
+    curl --fail --silent --show-error https://packages.microsoft.com/keys/microsoft.asc \
+        | tee /etc/apt/trusted.gpg.d/microsoft.asc && \
+    curl --fail --silent --show-error https://packages.microsoft.com/config/ubuntu/22.04/prod.list \
+        | tee /etc/apt/sources.list.d/mssql-release.list && \
+    apt-get update && \
+    ACCEPT_EULA=Y apt-get install -y mssql-tools18 unixodbc-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY ./create-mssql-database.sh /usr/bin/create-mssql-database.sh
+RUN chmod +x /usr/bin/create-mssql-database.sh
+
+CMD ["bash", "/usr/bin/create-mssql-database.sh"]

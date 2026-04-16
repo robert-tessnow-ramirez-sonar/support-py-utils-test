@@ -1,0 +1,8 @@
+services:
+  sq:
+    build:
+      context: ${DOCKERSQ_BUILDCONTEXT}
+      dockerfile: SonarQubeEnterpriseDockerfile
+      args:
+        SONARQUBE_VERSION: ${DOCKERSQ_VERSION}
+        JFROG_TOKEN: ${DOCKERSQ_JFROG_TOKEN}

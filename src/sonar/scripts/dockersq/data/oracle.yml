@@ -1,0 +1,73 @@
+services:
+  jdbc_driver:
+    image: alpine:3.19
+    volumes:
+      - sonarqube_extensions:/opt/sonarqube/extensions
+    command:
+      - sh
+      - -c
+      - >-
+        mkdir -p /opt/sonarqube/extensions/jdbc-driver/oracle &&
+        wget -q -O /opt/sonarqube/extensions/jdbc-driver/oracle/ojdbc11.jar
+        https://repo1.maven.org/maven2/com/oracle/database/jdbc/ojdbc11/23.8.0.25.04/ojdbc11-23.8.0.25.04.jar
+    networks:
+      - ${NETWORK_TYPE:-ipv4}
+    labels:
+      sonar.scripts.dockersq: true
+  sq:
+    depends_on:
+      db_client:
+        condition: service_completed_successfully
+      jdbc_driver:
+        condition: service_completed_successfully
+    environment:
+      SONAR_JDBC_URL: jdbc:oracle:thin:@//db:${DOCKERSQ_DBPORT:-1521}/FREEPDB1
+      SONAR_JDBC_USERNAME: sonar
+      SONAR_JDBC_PASSWORD: sonar
+  db_client:
+    image: dockersq-oracle-client
+    container_name: dockersq_oracle_client
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ORACLE_HOST: db
+      ORACLE_PORT: ${DOCKERSQ_DBPORT:-1521}
+      ORACLE_PASSWORD: ${DOCKERSQ_DBPASSWORD:-sonar}
+      DOCKERSQ_DBNAME: ${DOCKERSQ_DBNAME:-dockersq_enterprise}
+    build:
+      context: ${DOCKERSQ_BUILDCONTEXT:-.}
+      dockerfile: OracleClientDockerfile
+    networks:
+      - ${NETWORK_TYPE:-ipv4}
+    labels:
+      sonar.scripts.dockersq: true
+      sonar.scripts.dockersq.dbclient: sqlplus
+  db:
+    image: gvenzl/oracle-free:${DOCKERSQ_DBTAG:-23-slim}
+    container_name: dockersq_oracle-${DOCKERSQ_DBTAG:-23-slim}
+    environment:
+      ORACLE_PASSWORD: ${DOCKERSQ_DBPASSWORD:-sonar}
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+    ports:
+      - "1521:${DOCKERSQ_DBPORT:-1521}"
+    networks:
+      - ${NETWORK_TYPE:-ipv4}
+    healthcheck:
+      test: ["CMD-SHELL", "healthcheck.sh"]
+      interval: 10s
+      retries: 20
+      start_period: 60s
+      timeout: 10s
+    labels:
+      sonar.scripts.dockersq: true
+      sonar.scripts.dockersq.db: oracle
+volumes:
+  oracle_data:
+    name: dockersq_oracle_${DOCKERSQ_DBTAG:-23-slim}_data
+    labels:
+      sonar.scripts.dockersq: true
+      sonar.scripts.dockersq.type: db
+      sonar.scripts.dockersq.dir: data
+      sonar.scripts.dockersq.db: oracle

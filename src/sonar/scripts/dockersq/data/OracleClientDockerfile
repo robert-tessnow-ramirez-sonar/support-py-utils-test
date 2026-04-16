@@ -1,0 +1,10 @@
+FROM oraclelinux:9-slim
+
+RUN microdnf install -y oracle-instantclient-release-26ai-el9 && \
+    microdnf install -y oracle-instantclient-basic oracle-instantclient-sqlplus && \
+    microdnf clean all
+
+COPY ./create-oracle-database.sh /usr/bin/create-oracle-database.sh
+RUN chmod +x /usr/bin/create-oracle-database.sh
+
+CMD ["bash", "/usr/bin/create-oracle-database.sh"]

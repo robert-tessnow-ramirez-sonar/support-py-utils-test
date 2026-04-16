@@ -1,0 +1,361 @@
+{
+  "ticket": {
+    "url": "https://sonarsourcehelp.zendesk.com/api/v2/tickets/4307.json",
+    "id": 4307,
+    "external_id": "PREMSUPP-6023",
+    "via": {
+      "channel": "api",
+      "source": {
+        "from": {
+
+        },
+        "to": {
+
+        },
+        "rel": null
+      }
+    },
+    "created_at": "2018-03-12T17:06:11Z",
+    "updated_at": "2025-06-21T15:47:17Z",
+    "generated_timestamp": 1750520837,
+    "type": null,
+    "subject": "question about oracle system object tables and SonarQube",
+    "raw_subject": "question about oracle system object tables and SonarQube",
+    "description": "\u003Cp\u003EThis is from my dba:                                                    \u003C/p\u003E\n\n\u003Cp\u003EI noticed in the DEV database the application schema has permissions on \u003Cbr/\u003E\na system object(table) SYS.GV_$SESSION  can you tell me if this is      \u003Cbr/\u003E\nneeded?                                                                 \u003Cbr/\u003E\nThis view lists session information for each current session.           \u003C/p\u003E\n\n\u003Cp\u003EDoes SonarQube need access to this system table or any other       \u003Cbr/\u003E\nsystem table?  Security within the bank is restricting this access.  We \u003Cbr/\u003E\nneed to know if it's absolutely necessary before pursuing any           \u003Cbr/\u003E\nexceptions.\u003C/p\u003E",
+    "priority": "low",
+    "status": "solved",
+    "recipient": null,
+    "requester_id": 24572748574866,
+    "submitter_id": 24572748574866,
+    "assignee_id": null,
+    "organization_id": 27435751261970,
+    "group_id": 28846914484635,
+    "collaborator_ids": [],
+    "follower_ids": [],
+    "email_cc_ids": [],
+    "forum_topic_id": null,
+    "problem_id": null,
+    "has_incidents": false,
+    "is_public": true,
+    "due_at": null,
+    "tags": [
+      "jsm_migrated",
+      "no_csat",
+      "jsm_assignee_not_in_zd"
+    ],
+    "custom_fields": [
+      {
+        "id": 27553563167506,
+        "value": "deactivated.assignee@sonarsource.com"
+      },
+      {
+        "id": 26605839714194,
+        "value": null
+      },
+      {
+        "id": 26606335850258,
+        "value": null
+      },
+      {
+        "id": 26660878136338,
+        "value": false
+      },
+      {
+        "id": 26662835854738,
+        "value": "in_support"
+      },
+      {
+        "id": 26869067722130,
+        "value": null
+      },
+      {
+        "id": 26871764069394,
+        "value": "https://sonarsource.atlassian.net/browse/PREMSUPP-6023"
+      },
+      {
+        "id": 26873506322962,
+        "value": null
+      },
+      {
+        "id": 27471872269842,
+        "value": null
+      },
+      {
+        "id": 26605279946386,
+        "value": null
+      },
+      {
+        "id": 28870891335451,
+        "value": "sq_server"
+      },
+      {
+        "id": 29283157479707,
+        "value": null
+      },
+      {
+        "id": 29283157482907,
+        "value": null
+      },
+      {
+        "id": 29245343023643,
+        "value": null
+      },
+      {
+        "id": 29245343027739,
+        "value": null
+      },
+      {
+        "id": 29245318637467,
+        "value": null
+      },
+      {
+        "id": 29245318638619,
+        "value": null
+      },
+      {
+        "id": 24768873168914,
+        "value": "minor"
+      },
+      {
+        "id": 26605065112722,
+        "value": null
+      },
+      {
+        "id": 26604680083474,
+        "value": null
+      },
+      {
+        "id": 26604558224914,
+        "value": null
+      },
+      {
+        "id": 26604439409554,
+        "value": null
+      },
+      {
+        "id": 26604211894162,
+        "value": null
+      },
+      {
+        "id": 26603864837266,
+        "value": null
+      },
+      {
+        "id": 26603093389458,
+        "value": null
+      },
+      {
+        "id": 26603038617874,
+        "value": null
+      },
+      {
+        "id": 26602791030290,
+        "value": null
+      },
+      {
+        "id": 26602761712274,
+        "value": null
+      },
+      {
+        "id": 26602702843538,
+        "value": null
+      },
+      {
+        "id": 26347600929810,
+        "value": "help"
+      },
+      {
+        "id": 26268500169490,
+        "value": true
+      },
+      {
+        "id": 25957829339154,
+        "value": null
+      },
+      {
+        "id": 24768941518610,
+        "value": null
+      }
+    ],
+    "comment": {
+      "id": 27543730331282,
+      "type": "Comment",
+      "author_id": 24572748574866,
+      "body": "This is from my dba:\n\nI noticed in the DEV database the application schema has permissions on\na system object(table) SYS.GV_$SESSION can you tell me if this is\nneeded?\nThis view lists session information for each current session.\n\nDoes SonarQube need access to this system table or any other\nsystem table? Security within the bank is restricting this access. We\nneed to know if it's absolutely necessary before pursuing any\nexceptions.",
+      "html_body": "\u003Cdiv class=\"zd-comment\" dir=\"auto\"\u003E\u003Cp dir=\"auto\"\u003EThis is from my dba:                                                    \u003C/p\u003E\n\n\u003Cp dir=\"auto\"\u003EI noticed in the DEV database the application schema has permissions on \u003Cbr\u003E\na system object(table) SYS.GV_$SESSION  can you tell me if this is      \u003Cbr\u003E\nneeded?                                                                 \u003Cbr\u003E\nThis view lists session information for each current session.           \u003C/p\u003E\n\n\u003Cp dir=\"auto\"\u003EDoes SonarQube need access to this system table or any other       \u003Cbr\u003E\nsystem table?  Security within the bank is restricting this access.  We \u003Cbr\u003E\nneed to know if it's absolutely necessary before pursuing any           \u003Cbr\u003E\nexceptions.\u003C/p\u003E\u003C/div\u003E",
+      "plain_body": "This is from my dba:                                                     \n\n I noticed in the DEV database the application schema has permissions on \n\na system object(table) SYS.GV_$SESSION  can you tell me if this is      \n\nneeded?                                                                 \n\nThis view lists session information for each current session.            \n\n Does SonarQube need access to this system table or any other       \n\nsystem table?  Security within the bank is restricting this access.  We \n\nneed to know if it's absolutely necessary before pursuing any           \n\nexceptions.",
+      "public": true,
+      "attachments": [],
+      "audit_id": 27543730331154,
+      "via": {
+        "channel": "api",
+        "source": {
+          "from": {
+
+          },
+          "to": {
+
+          },
+          "rel": null
+        }
+      },
+      "created_at": "2018-03-12T17:06:11Z",
+      "metadata": {
+        "system": {
+          "location": "Austin, TX, United States",
+          "latitude": 30.2095,
+          "longitude": -97.7972
+        },
+        "custom": {
+
+        }
+      }
+    },
+    "satisfaction_rating": {
+      "score": "offered"
+    },
+    "sharing_agreement_ids": [],
+    "custom_status_id": 28846914468635,
+    "encoded_id": "XRRYR6-534XR",
+    "fields": [
+      {
+        "id": 27553563167506,
+        "value": null
+      },
+      {
+        "id": 26605839714194,
+        "value": null
+      },
+      {
+        "id": 26606335850258,
+        "value": null
+      },
+      {
+        "id": 26660878136338,
+        "value": false
+      },
+      {
+        "id": 26662835854738,
+        "value": "in_support"
+      },
+      {
+        "id": 26869067722130,
+        "value": null
+      },
+      {
+        "id": 26871764069394,
+        "value": "https://sonarsource.atlassian.net/browse/PREMSUPP-6023"
+      },
+      {
+        "id": 26873506322962,
+        "value": null
+      },
+      {
+        "id": 27471872269842,
+        "value": null
+      },
+      {
+        "id": 26605279946386,
+        "value": null
+      },
+      {
+        "id": 28870891335451,
+        "value": "sq_server"
+      },
+      {
+        "id": 29283157479707,
+        "value": null
+      },
+      {
+        "id": 29283157482907,
+        "value": null
+      },
+      {
+        "id": 29245343023643,
+        "value": null
+      },
+      {
+        "id": 29245343027739,
+        "value": null
+      },
+      {
+        "id": 29245318637467,
+        "value": null
+      },
+      {
+        "id": 29245318638619,
+        "value": null
+      },
+      {
+        "id": 24768873168914,
+        "value": "minor"
+      },
+      {
+        "id": 26605065112722,
+        "value": null
+      },
+      {
+        "id": 26604680083474,
+        "value": null
+      },
+      {
+        "id": 26604558224914,
+        "value": null
+      },
+      {
+        "id": 26604439409554,
+        "value": null
+      },
+      {
+        "id": 26604211894162,
+        "value": null
+      },
+      {
+        "id": 26603864837266,
+        "value": null
+      },
+      {
+        "id": 26603093389458,
+        "value": null
+      },
+      {
+        "id": 26603038617874,
+        "value": null
+      },
+      {
+        "id": 26602791030290,
+        "value": null
+      },
+      {
+        "id": 26602761712274,
+        "value": null
+      },
+      {
+        "id": 26602702843538,
+        "value": null
+      },
+      {
+        "id": 26347600929810,
+        "value": "help"
+      },
+      {
+        "id": 26268500169490,
+        "value": true
+      },
+      {
+        "id": 25957829339154,
+        "value": null
+      },
+      {
+        "id": 24768941518610,
+        "value": null
+      }
+    ],
+    "followup_ids": [],
+    "ticket_form_id": 28846914222619,
+    "brand_id": 28846914386459,
+    "allow_channelback": false,
+    "allow_attachments": true,
+    "from_messaging_channel": false
+  }
+}

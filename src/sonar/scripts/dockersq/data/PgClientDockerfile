@@ -1,0 +1,5 @@
+FROM alpine:3.19
+# SHELL ["/bin/bash"]
+RUN apk --no-cache add postgresql13-client bash shadow && mkdir /tmp/pgclient && mkdir /opt/pgclient && groupadd --system --gid 1000 rule-exporter && useradd --system --uid 1000 --gid rule-exporter rule-exporter
+COPY --chown=rule-exporter:rule-exporter ./ /usr/bin/
+CMD ./usr/bin/create-pg-database.sh

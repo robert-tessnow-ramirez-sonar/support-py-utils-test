@@ -1,0 +1,120 @@
+{
+  "id": "sonarqube",
+  "realm": "sonarqube",
+  "displayName": "SonarQube",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "groups": [
+    {
+      "name": "opsteam",
+      "path": "/opsteam"
+    }
+  ],
+  "users": [
+    {
+      "username": "sonaruser",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Sonar",
+      "lastName": "User",
+      "email": "sonaruser@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "sonaruser",
+          "temporary": false
+        }
+      ],
+      "groups": [
+        "/opsteam"
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "sonarqube",
+      "name": "SonarQube",
+      "enabled": true,
+      "protocol": "saml",
+      "adminUrl": "http://localhost:9000",
+      "redirectUris": [
+        "http://localhost:9000/oauth2/callback/saml",
+        "https://localhost/oauth2/callback/saml",
+        "https://localhost:443/oauth2/callback/saml"
+      ],
+      "attributes": {
+        "saml.authnstatement": "true",
+        "saml.client.signature": "false",
+        "saml.force.post.binding": "true",
+        "saml.multivalued.roles": "false",
+        "saml.encrypt": "false",
+        "saml.server.signature": "true",
+        "saml.server.signature.keyinfo.ext": "false",
+        "saml.signing.certificate": "",
+        "saml.keystore.alias": "",
+        "saml_force_name_id_format": "false",
+        "saml.assertion.signature": "false",
+        "saml.allow.ecp.flow": "false",
+        "saml_name_id_format": "username",
+        "saml_signature_algorithm": "RSA_SHA256",
+        "saml.artifact.binding": "false",
+        "saml_artifact_binding_url": "",
+        "saml.onetimeuse.condition": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "Login",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-property-mapper",
+          "consentRequired": false,
+          "config": {
+            "attribute.nameformat": "Basic",
+            "user.attribute": "username",
+            "attribute.name": "login"
+          }
+        },
+        {
+          "name": "Name",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-property-mapper",
+          "consentRequired": false,
+          "config": {
+            "attribute.nameformat": "Basic",
+            "user.attribute": "username",
+            "attribute.name": "name"
+          }
+        },
+        {
+          "name": "Email",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-property-mapper",
+          "consentRequired": false,
+          "config": {
+            "attribute.nameformat": "Basic",
+            "user.attribute": "email",
+            "attribute.name": "email"
+          }
+        },
+        {
+          "name": "Groups",
+          "protocol": "saml",
+          "protocolMapper": "saml-group-membership-mapper",
+          "consentRequired": false,
+          "config": {
+            "attribute.nameformat": "Basic",
+            "single": "true",
+            "attribute.name": "groups",
+            "full.path": "false"
+          }
+        }
+      ],
+      "fullScopeAllowed": false
+    }
+  ]
+}
